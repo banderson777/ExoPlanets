@@ -1081,8 +1081,9 @@ function drawGalaxy() {
 
 function drawMarker({star,x,y}, role = '') {
   const color = role === 'sol' ? '#ffc478' : role ? '#82e3d1' : star.color;
-  // In Earth Sky, matching hosts should read as foreground even on a constellation vertex.
-  const radius = role === 'selected' ? 3.8 : role === 'sol' ? 4.3 : role ? 2.8 : camera.view === 'sky' ? 2.6 : 1.25;
+  // Keep catalog stars legible at wide zooms while leaving selected stars prominent.
+  const hostRadius = camera.view === 'sky' ? 2.6 : 1.9;
+  const radius = role === 'selected' ? 3.8 : role === 'sol' ? 4.3 : role ? 2.8 : hostRadius;
   if (role) {
     const glow = context.createRadialGradient(x,y,0,x,y,14);
     glow.addColorStop(0,color + '78');
@@ -1180,7 +1181,8 @@ function draw() {
     count++;
   }
   points.sort((a,b) => b.z - a.z);
-  context.globalAlpha = earthSky ? 1 : galaxy && camera.radius > 3500 ? .54 : .78;
+  // Avoid fading spectral colors at wide Galactic zooms.
+  context.globalAlpha = earthSky ? 1 : .96;
   for (const p of points) drawMarker(p);
   context.globalAlpha = 1;
   const selectedPoint = points.find((point) => point.star === selected);
