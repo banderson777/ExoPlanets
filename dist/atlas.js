@@ -1081,7 +1081,8 @@ function drawGalaxy() {
 
 function drawMarker({star,x,y}, role = '') {
   const color = role === 'sol' ? '#ffc478' : role ? '#82e3d1' : star.color;
-  const radius = role === 'selected' ? 3.8 : role === 'sol' ? 4.3 : role ? 2.8 : 1.25;
+  // In Earth Sky, matching hosts should read as foreground even on a constellation vertex.
+  const radius = role === 'selected' ? 3.8 : role === 'sol' ? 4.3 : role ? 2.8 : camera.view === 'sky' ? 2.6 : 1.25;
   if (role) {
     const glow = context.createRadialGradient(x,y,0,x,y,14);
     glow.addColorStop(0,color + '78');
@@ -1113,9 +1114,10 @@ function drawLabel(text,x,y,color, side = 1) {
 
 /** Project the line endpoints and their star markers through the same camera. */
 function drawConstellations() {
+  const earthSky = camera.view === 'sky';
   const points = [];
   for (const index of visibleConstellationStars) {
-    points[index] = camera.view === 'sky'
+    points[index] = earthSky
       ? projectSky(constellationDirections[index]) : project(constellationPositions[index]);
   }
   context.beginPath();
@@ -1127,10 +1129,10 @@ function drawConstellations() {
     context.moveTo(x1,y1);
     context.lineTo(x2,y2);
   }
-  context.strokeStyle = 'rgba(255,255,255,.62)';
+  context.strokeStyle = earthSky ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.62)';
   context.lineWidth = 1;
   context.stroke();
-  context.fillStyle = '#fff';
+  context.fillStyle = earthSky ? 'rgba(255,255,255,.45)' : '#fff';
   for (const index of visibleConstellationStars) {
     if (!points[index]) continue;
     const [x,y] = points[index];
@@ -1178,7 +1180,7 @@ function draw() {
     count++;
   }
   points.sort((a,b) => b.z - a.z);
-  context.globalAlpha = galaxy && camera.radius > 3500 ? .54 : .78;
+  context.globalAlpha = earthSky ? 1 : galaxy && camera.radius > 3500 ? .54 : .78;
   for (const p of points) drawMarker(p);
   context.globalAlpha = 1;
   const selectedPoint = points.find((point) => point.star === selected);
