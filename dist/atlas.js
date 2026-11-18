@@ -75,6 +75,8 @@ const biosignatureReports = {
   },
 };
 const selectedMoons = {
+  Mercury: [],
+  Venus: [],
   Earth: [['Moon', 'Confirmed · no habitability candidate designation', 'https://science.nasa.gov/moon/']],
   Mars: [
     ['Phobos', 'Confirmed · no habitability candidate designation', 'https://science.nasa.gov/mars/moons/phobos/'],
@@ -739,6 +741,7 @@ function planetInfo(planet, star) {
     ${planet.discoverymethod ? '<p>Probability of life · Unknown</p>' : ''}
     ${planet.habitability ? lifeEvidence(planet, star) : ''}
     ${planet.tags.water ? '<a target="_blank" rel="noopener" href="' + evidence[planet.pl_name] + '">Water vapor source ↗</a>' : ''}
+    ${star !== solar && !report ? '<p>Atmospheric biosignatures · No entry in this atlas</p>' : ''}
     ${report ? `<p><strong>Disputed atmospheric signal</strong> · ${report.molecules}. A JWST analysis reported evidence for one or both molecules. An independent analysis found insufficient evidence. The signal does not establish that either molecule is present or that the planet hosts life.</p>
       <p><a href="spectrum.html">Inspect the JWST spectrum and download measurements ↗</a></p>
       <p><a href="${report.report}" target="_blank" rel="noopener">Original report ↗</a> · <a href="${report.review}" target="_blank" rel="noopener">Independent analysis ↗</a></p>` : ''}
@@ -750,9 +753,10 @@ function planetInfo(planet, star) {
       <p>Use negative values for south and west. Compare ingress and egress with the visibility window to check whether you can observe the whole transit.</p>
       <button id="transit-predict" class="quiet">Open NASA predictions ↗</button></details>` : ''}
     <details><summary>Moons and habitability</summary>
-      ${moons ? `<p>Selected entries. Habitability targets are places to investigate for conditions that could support life.</p>
+      ${moons?.length ? `<p>Selected entries. Habitability targets are places to investigate for conditions that could support life.</p>
         <ul>${moons.map(([name, note, source]) => `<li><a href="${source}" target="_blank" rel="noopener">${name} ↗</a> · ${note}</li>`).join('')}</ul>`
-        : '<p>No moons are listed for this planet in the atlas.</p>'}
+        : moons ? '<p>This planet has no natural moons.</p>'
+          : '<p>No moon entry in this atlas. The list covers selected moons and candidates.</p>'}
     </details>
     ${!planet.habitability && trappistHZ.has(planet.pl_name) ? referenceLink(trappistHZSource, 'Habitable zone source') : ''}</div>`;
 }
