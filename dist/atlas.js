@@ -742,6 +742,13 @@ function planetInfo(planet, star) {
     ${report ? `<p><strong>Disputed atmospheric signal</strong> · ${report.molecules}. A JWST analysis reported evidence for one or both molecules. An independent analysis found insufficient evidence. The signal does not establish that either molecule is present or that the planet hosts life.</p>
       <p><a href="spectrum.html">Inspect the JWST spectrum and download measurements ↗</a></p>
       <p><a href="${report.report}" target="_blank" rel="noopener">Original report ↗</a> · <a href="${report.review}" target="_blank" rel="noopener">Independent analysis ↗</a></p>` : ''}
+    ${star !== solar ? `<details><summary>Can I observe a transit?</summary>
+      <p>Search NASA’s transit predictions for ${escapeHtml(planet.pl_name)} over 30 days. Add your coordinates to check visibility from your observing site. Predictions require a published transit ephemeris.</p>
+      <label class="field">Start date (UTC)<input id="transit-start" type="date" required value="${new Date().toISOString().slice(0,10)}"></label>
+      <label class="field">Latitude (° north)<input id="transit-lat" type="number" min="-90" max="90" step="any"></label>
+      <label class="field">Longitude (° east)<input id="transit-lon" type="number" min="-180" max="180" step="any"></label>
+      <p>Use negative values for south and west. Compare ingress and egress with the visibility window to check whether you can observe the whole transit.</p>
+      <button id="transit-predict" class="quiet">Open NASA predictions ↗</button></details>` : ''}
     <details><summary>Moons and habitability</summary>
       ${moons ? `<p>Selected entries. Habitability targets are places to investigate for conditions that could support life.</p>
         <ul>${moons.map(([name, note, source]) => `<li><a href="${source}" target="_blank" rel="noopener">${name} ↗</a> · ${note}</li>`).join('')}</ul>`
@@ -819,6 +826,22 @@ function selectPlanet(target) {
   detail.querySelector('.planet-info')?.scrollIntoView({ block:'nearest' });
 }
 detail.addEventListener('click', (event) => {
+  if (event.target.closest('#transit-predict')) {
+    const date = $('transit-start'), latitude = $('transit-lat'), longitude = $('transit-lon');
+    latitude.required = longitude.value !== '';
+    longitude.required = latitude.value !== '';
+    if (![date, latitude, longitude].every(input => input.reportValidity())) return;
+    const start = date.valueAsNumber / 86400000 + 2440587.5;
+    const url = new URL('https://exoplanetarchive.ipac.caltech.edu/cgi-bin/TransitView/nph-visibletbls');
+    url.search = new URLSearchParams({dataset:'transits', sname:selectedPlanet.pl_name,
+      phase:'primary', bJD:String(start), eJD:String(start + 30)});
+    if (latitude.value !== '') {
+      url.searchParams.set('lat', latitude.value);
+      url.searchParams.set('lon', longitude.value);
+    }
+    window.open(url.href, '_blank', 'noopener,noreferrer');
+    return;
+  }
   const toggle = event.target.closest('[data-compare-planet]');
   if (toggle) toggleComparison(toggle);
   else selectPlanet(event.target.closest('[data-object]'));
