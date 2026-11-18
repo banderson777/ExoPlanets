@@ -313,6 +313,7 @@ function updateFilters() {
     return true;
   });
   $('matches').textContent = fmt(matching.length);
+  $('export-planets').disabled = matching.length === 0;
   listed = PAGE_SIZE;
   renderResults(true);
   if (matching.length && (selected === solar || !matchingPlanets.has(selected.id)) &&
@@ -1429,6 +1430,32 @@ const viewFilters = {
   distance: 'distance-limit',
   match: 'trait-match',
 };
+
+function exportMatchingPlanets() {
+  const filters = {search:$('search').value, traits:[...selectedTraits]};
+  for (const [key, id] of Object.entries(viewFilters)) filters[key] = $(id).value;
+  const settings = JSON.stringify(filters);
+  const fields = catalog.planetFields;
+  const units = {pl_orbper:'days', pl_orbsmax:'au', pl_orbeccen:'unitless',
+    pl_rade:'earth_radii', pl_bmasse:'earth_masses', pl_dens:'g_cm3', pl_eqt:'K', pl_insol:'earth_flux'};
+  const rows = [['catalog_date', 'filters_json', 'host', 'host_distance_pc', 'system_reference',
+    'matched_characteristics', ...fields.map(key => units[key] ? key + '_' + units[key] : key)]];
+  for (const star of matching) {
+    for (const planet of matchingPlanets.get(star.id)) {
+      const characteristics = traits.filter(trait => planet.tags[trait.id]).map(trait => trait.label);
+      rows.push([catalog.date, settings, star.name, star.sy_dist, catalogOverview(star),
+        characteristics.join(' | '), ...fields.map(key => planet[key])]);
+    }
+  }
+  const csv = rows.map(row => row.map(value => '"' + String(value ?? '').replaceAll('"', '""') + '"').join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv, '\r\n'], {type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'orbital-atlas-planets-' + catalog.date + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$('export-planets').addEventListener('click', exportMatchingPlanets);
 
 /**
  * Encode the current view in the versioned URL fragment.
