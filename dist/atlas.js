@@ -739,6 +739,7 @@ function planetInfo(planet, star) {
     ${planet.habitability ? lifeEvidence(planet, star) : ''}
     ${planet.tags.water ? '<a target="_blank" rel="noopener" href="' + evidence[planet.pl_name] + '">Water vapor source ↗</a>' : ''}
     ${report ? `<p><strong>Disputed atmospheric signal</strong> · ${report.molecules}. A JWST analysis reported evidence for one or both molecules. An independent analysis found insufficient evidence. The signal does not establish that either molecule is present or that the planet hosts life.</p>
+      <p><a href="spectrum.html">Inspect the JWST spectrum and download measurements ↗</a></p>
       <p><a href="${report.report}" target="_blank" rel="noopener">Original report ↗</a> · <a href="${report.review}" target="_blank" rel="noopener">Independent analysis ↗</a></p>` : ''}
     <details><summary>Moons and habitability</summary>
       ${moons ? `<p>Selected entries. Habitability targets are places to investigate for conditions that could support life.</p>
