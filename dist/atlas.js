@@ -724,7 +724,15 @@ $('compare').addEventListener('click', (event) => {
   }
 });
 
+const radioTargets = new Map([
+  ['bet Pic b', 'beta-pic'],
+  ['YZ Cet b', 'yz-cet'],
+  ['tau Boo b', 'tau-boo'],
+  ['Jupiter', 'jupiter'],
+]);
+
 function planetInfo(planet, star) {
+  const radioTarget = radioTargets.get(planet.pl_name);
   const mass = numberWithUnit(planet.pl_bmasse, 'M⊕');
   const orbit = planet.axis ? (planet.axisEstimated ? '≈ ' : '') + numberWithUnit(planet.axis, 'AU', 5) : '—';
   const flags = traits.filter((t) => planet.tags[t.id]).map((t) => t.label).join(' · ');
@@ -752,6 +760,7 @@ function planetInfo(planet, star) {
       <label class="field">Longitude (° east)<input id="transit-lon" type="number" min="-180" max="180" step="any"></label>
       <p>Use negative values for south and west. Compare ingress and egress with the visibility window to check whether you can observe the whole transit.</p>
       <button id="transit-predict" class="quiet">Open NASA predictions ↗</button></details>` : ''}
+    ${radioTarget ? `<p><a href="radio.html#${radioTarget}">Radio observations ↗</a></p>` : ''}
     <details><summary>Moons and habitability</summary>
       ${moons?.length ? `<p>Selected entries. Habitability targets are places to investigate for conditions that could support life.</p>
         <ul>${moons.map(([name, note, source]) => `<li><a href="${source}" target="_blank" rel="noopener">${name} ↗</a> · ${note}</li>`).join('')}</ul>`
