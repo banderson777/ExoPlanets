@@ -10,7 +10,6 @@ ASSETS = {
     "catalog.js": "text/javascript; charset=utf-8",
     "constellations.js": "text/javascript; charset=utf-8",
     "atlas.svg": "image/svg+xml",
-    "radio.html": "text/html; charset=utf-8",
     "observations.html": "text/html; charset=utf-8",
     "observations.css": "text/css; charset=utf-8",
     "spectrum.html": "text/html; charset=utf-8",

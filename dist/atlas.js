@@ -67,6 +67,34 @@ const evidence = {
   'WASP-12 b': 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/',
   'WASP-107 b': 'https://science.nasa.gov/missions/webb/3-years-of-science-10-cosmic-surprises-from-nasas-webb-telescope/',
 };
+const radioBursts = new Map([
+  ['bet Pic', {
+    status:'Observed bursts',
+    measured:'MeerKAT recorded recurring bursts across 0.856–3.5 GHz in 2025–2026, with about 40–70% circular polarization.',
+    interpretation:'A 2026 preprint attributes the bursts to auroral emission from β Pictoris b based on the radio position and polarization.',
+    sources:[['Preprint and light curves', 'https://arxiv.org/html/2609.16720v1'], ['SARAO archive', 'https://archive.sarao.ac.za/']],
+  }],
+  ['YZ Cet', {
+    status:'Observed bursts',
+    measured:'The Very Large Array detected coherent bursts at 2–4 GHz from the YZ Ceti system.',
+    interpretation:'Two burst timings are consistent with a magnetic interaction involving YZ Ceti b. Intrinsic stellar activity is also possible.',
+    sources:[['Published measurements', 'https://doi.org/10.1038/s41550-023-01914-0']],
+  }],
+  ['tau Boo', {
+    status:'Tentative report · Follow-up nondetection',
+    tentative:true,
+    measured:'LOFAR reported a tentative polarized burst at 14–21 MHz. Follow-up observations at 15–40 MHz did not recover it.',
+    interpretation:'The original team proposed a planetary auroral source. The source remains uncertain.',
+    sources:[['Original report', 'https://doi.org/10.1051/0004-6361/201937201'], ['Follow-up study', 'https://doi.org/10.1051/0004-6361/202452868']],
+  }],
+  ['Sol', {
+    status:'Solar System reference',
+    measured:'Juno Waves measured electric and magnetic wave spectra over time near Jupiter.',
+    interpretation:'The calibrated archive includes auroral radio emission and local plasma waves.',
+    sources:[['Download Juno Waves data', 'https://doi.org/10.17189/1520498']],
+  }],
+]);
+
 const biosignatureReports = {
   'K2-18 b': {
     molecules:'Dimethyl sulfide (DMS) and dimethyl disulfide (DMDS)',
@@ -294,6 +322,7 @@ function updateFilters() {
   const method = $('method').value;
   const spectral = $('spectral').value;
   const lifeSearch = $('life-search').value;
+  const radioFilter = $('radio-filter').value;
   const distanceLimit = Number($('distance-limit').value);
   const activeTraits = [...selectedTraits];
   const matchAllTraits = $('trait-match').value === 'all';
@@ -304,6 +333,8 @@ function updateFilters() {
   };
   matchingPlanets = new Map();
   matching = systems.filter((star) => {
+    const radio = radioBursts.get(star.name);
+    if (radioFilter && (!radio || (radioFilter === 'observed' && radio.tentative))) return false;
     if (spectral && (star.spectral || 'other') !== spectral) return false;
     if (distanceLimit && (star.distance === null || star.distance > distanceLimit)) return false;
     const hostMatches = !query || star.search.includes(query);
@@ -420,11 +451,12 @@ $('search').addEventListener('input', updateFilters);
 $('method').addEventListener('change', updateFilters);
 $('spectral').addEventListener('change', updateFilters);
 $('life-search').addEventListener('change', updateFilters);
+$('radio-filter').addEventListener('change', updateFilters);
 $('distance-limit').addEventListener('change', updateFilters);
 $('trait-match').addEventListener('change', updateFilters);
 
 function resetFilters(nearby = false) {
-  $('search').value = $('method').value = $('spectral').value = $('life-search').value = '';
+  $('search').value = $('method').value = $('spectral').value = $('life-search').value = $('radio-filter').value = '';
   $('distance-limit').value = nearby ? String(NEARBY_DISTANCE_LY) : '';
   $('trait-match').value = 'any';
   selectedTraits.clear();
@@ -724,15 +756,7 @@ $('compare').addEventListener('click', (event) => {
   }
 });
 
-const radioTargets = new Map([
-  ['bet Pic b', 'beta-pic'],
-  ['YZ Cet b', 'yz-cet'],
-  ['tau Boo b', 'tau-boo'],
-  ['Jupiter', 'jupiter'],
-]);
-
 function planetInfo(planet, star) {
-  const radioTarget = radioTargets.get(planet.pl_name);
   const mass = numberWithUnit(planet.pl_bmasse, 'M⊕');
   const orbit = planet.axis ? (planet.axisEstimated ? '≈ ' : '') + numberWithUnit(planet.axis, 'AU', 5) : '—';
   const flags = traits.filter((t) => planet.tags[t.id]).map((t) => t.label).join(' · ');
@@ -760,7 +784,6 @@ function planetInfo(planet, star) {
       <label class="field">Longitude (° east)<input id="transit-lon" type="number" min="-180" max="180" step="any"></label>
       <p>Use negative values for south and west. Compare ingress and egress with the visibility window to check whether you can observe the whole transit.</p>
       <button id="transit-predict" class="quiet">Open NASA predictions ↗</button></details>` : ''}
-    ${radioTarget ? `<p><a href="radio.html#${radioTarget}">Radio observations ↗</a></p>` : ''}
     <details><summary>Moons and habitability</summary>
       ${moons?.length ? `<p>Selected entries. Habitability targets are places to investigate for conditions that could support life.</p>
         <ul>${moons.map(([name, note, source]) => `<li><a href="${source}" target="_blank" rel="noopener">${name} ↗</a> · ${note}</li>`).join('')}</ul>`
@@ -779,7 +802,15 @@ function renderDetail() {
   const matchingInSystem = new Set(star === solar ? star.planets : matchingPlanets.get(star.id));
   const filtered = matchingInSystem.size < star.planets.length;
   const label = escapeHtml(star.label);
+  const radio = radioBursts.get(star.name);
   detail.innerHTML = `<div class="system-heading"><h3>${escapeHtml(star.name)}</h3><p>${label}${star.st_spectype && star.st_spectype !== star.label ? ' · ' + escapeHtml(star.st_spectype) : ''}${Number.isInteger(star.sy_snum) && star.sy_snum > 1 ? ' · ' + star.sy_snum + ' stars' : ''}</p></div>
+    ${radio ? `<section class="planet-info radio-summary" aria-label="Radio observations">
+      <h4>Radio observations</h4>
+      <p><strong>${radio.status}</strong></p>
+      <p>${radio.measured}</p>
+      <p>${radio.interpretation}</p>
+      <p>${radio.sources.map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' · ')}</p>
+    </section>` : ''}
     <div class="measurements"><div><strong>${numberWithUnit(star.distance,'ly',1)}</strong><span>Distance</span></div><div><strong>${numberWithUnit(star.st_teff,'K',0)}</strong><span>Stellar temp.</span></div><div><strong>${numberWithUnit(star.st_mass,'M☉')}</strong><span>Stellar mass</span></div></div>
     ${renderOrbit(star, matchingInSystem)}
     <div class="planet-title"><span>PLANETS</span><span>${filtered ? matchingInSystem.size + ' OF ' + star.planets.length + ' MATCH' : star.planets.length + (star === solar ? ' TOTAL' : ' CONFIRMED')}</span></div>
@@ -1463,6 +1494,7 @@ const viewFilters = {
   method: 'method',
   spectral: 'spectral',
   life: 'life-search',
+  radio: 'radio-filter',
   distance: 'distance-limit',
   match: 'trait-match',
 };
