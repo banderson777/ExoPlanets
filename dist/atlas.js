@@ -759,6 +759,8 @@ function renderDetail() {
         !positive(planet.axis) ? 'Orbit size unknown' : ''].filter(Boolean).join(' · ');
       return `<div class="compare-item"><button class="planet-row${matches ? '' : ' outside-filter'}" data-object="${index}" aria-pressed="${selectedPlanet === planet}">
       <i class="star-dot" data-dot="${matches ? planet.color : unmatchedPlanetColor}"></i><span class="planet-name"><strong>${escapeHtml(planet.pl_name)}</strong>
+      ${traits.filter(trait => planet.tags[trait.id]).map(trait =>
+        ` <span title="${escapeHtml(trait.label)}" role="img" aria-label="${escapeHtml(trait.label)}">${trait.symbol}</span>`).join('')}
       ${note ? '<small class="planet-note' + (habitable ? ' habitable-note' : '') + '">' + note + '</small>' : ''}</span>
       <span>${planet.axis ? (planet.axisEstimated ? '≈' : '') + numberWithUnit(planet.axis,'AU',4) : '—'}</span></button>
       ${compareToggle(star, planet)}</div>`;
