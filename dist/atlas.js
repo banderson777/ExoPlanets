@@ -1122,7 +1122,7 @@ function drawGalaxy() {
 
 function drawMarker({star,x,y}, role = '') {
   const color = role === 'sol' ? '#ffc478' : role ? '#82e3d1' : star.color;
-  const radius = role === 'selected' ? 3.8 : role === 'sol' ? 4.3 : role ? 2.8 : 1.25;
+  const radius = role === 'selected' ? 3.8 : role === 'sol' ? 4.3 : role ? 2.8 : 1.75;
   if (role) {
     const glow = context.createRadialGradient(x,y,0,x,y,14);
     glow.addColorStop(0,color + '78');
