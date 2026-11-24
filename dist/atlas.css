@@ -51,7 +51,8 @@ legend,.field,.list-heading h3,.inspector-kicker{font-size:10px;letter-spacing:.
 .traits{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .trait{font-size:11px;border:1px solid #313951;background:#161e31;border-radius:6px;padding:5px 7px;color:#d5dcf2}
 .trait:hover{border-color:var(--accent)}
-.trait[aria-pressed=true]{background:#312449;border-color:#8865d0;color:#ecddff}
+.trait:has(input:checked){background:#312449;border-color:#8865d0;color:#ecddff}
+.trait input{vertical-align:middle;margin:0 4px 0 0;accent-color:var(--accent)}
 .trait span{color:var(--accent);margin-right:3px}
 .field{display:block;margin-top:10px}
 .field select{display:block;margin-top:5px;width:100%;min-height:33px;border:1px solid #2b344d;border-radius:6px;background:#0b1120;color:#dde3f5;padding:4px 6px;font:12px Inter,"Segoe UI",system-ui,sans-serif}

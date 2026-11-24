@@ -57,67 +57,6 @@ const DEG = Math.PI / 180;
 const SUN_X = -26670;
 const starColors = { O:'#9db8ff', B:'#a6b8ff', A:'#c3d1ff', F:'#e4dcff', G:'#ffd99c', K:'#ffb67d', M:'#ff9b9f', L:'#eb94a1', T:'#bf95cf', Y:'#aa91ba' };
 const starNames = { O:'Blue', B:'Blue-white', A:'White', F:'Yellow-white', G:'Yellow', K:'Orange', M:'Red' };
-const evidence = {
-  'WASP-39 b': 'https://science.nasa.gov/missions/webb/nasas-webb-reveals-an-exoplanet-atmosphere-as-never-before/',
-  'GJ 9827 d': 'https://science.nasa.gov/missions/hubble/nasas-hubble-finds-water-vapor-in-small-exoplanets-atmosphere/',
-  'WASP-96 b': 'https://science.nasa.gov/asset/webb/exoplanet-wasp-96-b-niriss-transmission-spectrum/',
-  'HAT-P-11 b': 'https://science.nasa.gov/solar-system/ocean-worlds/',
-  'HD 189733 b': 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/',
-  'HD 209458 b': 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/',
-  'WASP-12 b': 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/',
-  'WASP-107 b': 'https://science.nasa.gov/missions/webb/3-years-of-science-10-cosmic-surprises-from-nasas-webb-telescope/',
-};
-const radioBursts = new Map([
-  ['bet Pic', {
-    status:'Observed bursts',
-    measured:'MeerKAT recorded recurring bursts across 0.856–3.5 GHz in 2025–2026, with about 40–70% circular polarization.',
-    interpretation:'A 2026 preprint attributes the bursts to auroral emission from β Pictoris b based on the radio position and polarization.',
-    sources:[['Preprint and light curves', 'https://arxiv.org/html/2609.16720v1'], ['SARAO archive', 'https://archive.sarao.ac.za/']],
-  }],
-  ['YZ Cet', {
-    status:'Observed bursts',
-    measured:'The Very Large Array detected coherent bursts at 2–4 GHz from the YZ Ceti system.',
-    interpretation:'Two burst timings are consistent with a magnetic interaction involving YZ Ceti b. Intrinsic stellar activity is also possible.',
-    sources:[['Published measurements', 'https://doi.org/10.1038/s41550-023-01914-0']],
-  }],
-  ['tau Boo', {
-    status:'Tentative report · Follow-up nondetection',
-    tentative:true,
-    measured:'LOFAR reported a tentative polarized burst at 14–21 MHz. Follow-up observations at 15–40 MHz did not recover it.',
-    interpretation:'The original team proposed a planetary auroral source. The source remains uncertain.',
-    sources:[['Original report', 'https://doi.org/10.1051/0004-6361/201937201'], ['Follow-up study', 'https://doi.org/10.1051/0004-6361/202452868']],
-  }],
-  ['Sol', {
-    status:'Solar System reference',
-    measured:'Juno Waves measured electric and magnetic wave spectra over time near Jupiter.',
-    interpretation:'The calibrated archive includes auroral radio emission and local plasma waves.',
-    sources:[['Download Juno Waves data', 'https://doi.org/10.17189/1520498']],
-  }],
-]);
-
-const biosignatureReports = {
-  'K2-18 b': {
-    molecules:'Dimethyl sulfide (DMS) and dimethyl disulfide (DMDS)',
-    report:'https://arxiv.org/abs/2504.12267',
-    review:'https://doi.org/10.1051/0004-6361/202555580',
-  },
-};
-const selectedMoons = {
-  Mercury: [],
-  Venus: [],
-  Earth: [['Moon', 'Confirmed · no habitability candidate designation', 'https://science.nasa.gov/moon/']],
-  Mars: [
-    ['Phobos', 'Confirmed · no habitability candidate designation', 'https://science.nasa.gov/mars/moons/phobos/'],
-    ['Deimos', 'Confirmed · no habitability candidate designation', 'https://science.nasa.gov/mars/moons/deimos/'],
-  ],
-  Jupiter: [['Europa', 'Confirmed · habitability target because of its likely subsurface ocean', 'https://science.nasa.gov/jupiter/moons/europa/']],
-  Saturn: [
-    ['Enceladus', 'Confirmed · habitability target with an ocean that feeds water-rich plumes', 'https://science.nasa.gov/saturn/moons/enceladus/'],
-    ['Titan', 'Confirmed · astrobiology target with complex organic chemistry', 'https://science.nasa.gov/saturn/moons/titan/'],
-  ],
-  'Kepler-1625 b': [['Kepler-1625 b-i', 'Disputed candidate · habitability unknown', 'https://www.nature.com/articles/s41550-025-02547-1']],
-  'Kepler-1708 b': [['Kepler-1708 b-i', 'Disputed candidate · habitability unknown', 'https://www.nature.com/articles/s41550-021-01539-1']],
-};
 const traits = [
   { id:'biosignature', label:'Possible biosignature report', symbol:'✧', help:'Curated reports of candidate atmospheric biosignature molecules, including disputed claims' },
   { id:'water', label:'Water vapor', symbol:'◇', help:'Selected published atmospheric water detections' },
@@ -304,7 +243,7 @@ $('snapshot-date').textContent = 'Snapshot ' + new Date(catalog.date + 'T12:00:0
 });
 $('position-note').textContent = fmt(systems.length - mappedTotal) + ' hosts searchable without a map position';
 $('traits').innerHTML = traits.map((t) =>
-  `<button class="trait" data-trait="${t.id}" title="${t.help}" aria-pressed="false"><span aria-hidden="true">${t.symbol}</span>${t.label}</button>`).join('');
+  `<label class="trait" title="${t.help}"><input type="checkbox" data-trait="${t.id}"><span aria-hidden="true">${t.symbol}</span>${t.label}</label>`).join('');
 const methods = [...new Set(systems.flatMap((s) => s.planets.map((p) => p.discoverymethod)))].filter(Boolean).sort();
 for (const method of methods) $('method').add(new Option(method, method));
 for (const spectral of 'OBAFGKMLTY') $('spectral').add(new Option(spectral + ' class', spectral));
@@ -438,15 +377,14 @@ $('results').addEventListener('click', (event) => {
     $('results').querySelectorAll('.result')[previous]?.focus();
   }
 });
-$('traits').addEventListener('click', (event) => {
-  const button = event.target.closest('[data-trait]');
-  if (!button) return;
-  const id = button.dataset.trait;
-  if (selectedTraits.has(id)) selectedTraits.delete(id);
-  else selectedTraits.add(id);
-  button.setAttribute('aria-pressed', String(selectedTraits.has(id)));
+$('traits').addEventListener('change', (event) => {
+  const checkbox = event.target.closest('[data-trait]');
+  if (!checkbox) return;
+  if (checkbox.checked) selectedTraits.add(checkbox.dataset.trait);
+  else selectedTraits.delete(checkbox.dataset.trait);
   updateFilters();
 });
+$('marker-style').addEventListener('change', scheduleDraw);
 $('search').addEventListener('input', updateFilters);
 $('method').addEventListener('change', updateFilters);
 $('spectral').addEventListener('change', updateFilters);
@@ -461,7 +399,7 @@ function resetFilters(nearby = false) {
   $('trait-match').value = 'any';
   selectedTraits.clear();
   if (nearby) selectedTraits.add('earth-like');
-  for (const button of $('traits').children) button.setAttribute('aria-pressed', String(selectedTraits.has(button.dataset.trait)));
+  for (const button of $('traits').querySelectorAll('[data-trait]')) button.checked = selectedTraits.has(button.dataset.trait);
   updateFilters();
 }
 
@@ -1182,9 +1120,7 @@ function drawGalaxy() {
 
 function drawMarker({star,x,y}, role = '') {
   const color = role === 'sol' ? '#ffc478' : role ? '#82e3d1' : star.color;
-  // Keep catalog stars legible at wide zooms while leaving selected stars prominent.
-  const hostRadius = camera.view === 'sky' ? 2.6 : 1.9;
-  const radius = role === 'selected' ? 3.8 : role === 'sol' ? 4.3 : role ? 2.8 : hostRadius;
+  const radius = role === 'selected' ? 3.8 : role === 'sol' ? 4.3 : role ? 2.8 : 1.25;
   if (role) {
     const glow = context.createRadialGradient(x,y,0,x,y,14);
     glow.addColorStop(0,color + '78');
@@ -1198,6 +1134,21 @@ function drawMarker({star,x,y}, role = '') {
     context.stroke();
   }
   context.fillStyle = color;
+  const planets = matchingPlanets.get(star.id);
+  if ($('marker-style').value === 'symbols' && planets) {
+    const symbols = traits.filter(trait =>
+      (!selectedTraits.size || selectedTraits.has(trait.id)) &&
+      planets.some(planet => planet.tags[trait.id])).map(trait => trait.symbol);
+    if (symbols.length) {
+      context.save();
+      context.font = '12px "Segoe UI Symbol", sans-serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(symbols.join(' '), x, y);
+      context.restore();
+      return;
+    }
+  }
   circle(x,y,radius);
   context.fill();
 }
@@ -1216,10 +1167,9 @@ function drawLabel(text,x,y,color, side = 1) {
 
 /** Project the line endpoints and their star markers through the same camera. */
 function drawConstellations() {
-  const earthSky = camera.view === 'sky';
   const points = [];
   for (const index of visibleConstellationStars) {
-    points[index] = earthSky
+    points[index] = camera.view === 'sky'
       ? projectSky(constellationDirections[index]) : project(constellationPositions[index]);
   }
   context.beginPath();
@@ -1231,10 +1181,10 @@ function drawConstellations() {
     context.moveTo(x1,y1);
     context.lineTo(x2,y2);
   }
-  context.strokeStyle = earthSky ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.62)';
+  context.strokeStyle = 'rgba(255,255,255,.62)';
   context.lineWidth = 1;
   context.stroke();
-  context.fillStyle = earthSky ? 'rgba(255,255,255,.45)' : '#fff';
+  context.fillStyle = '#fff';
   for (const index of visibleConstellationStars) {
     if (!points[index]) continue;
     const [x,y] = points[index];
@@ -1282,8 +1232,7 @@ function draw() {
     count++;
   }
   points.sort((a,b) => b.z - a.z);
-  // Avoid fading spectral colors at wide Galactic zooms.
-  context.globalAlpha = earthSky ? 1 : .96;
+  context.globalAlpha = galaxy && camera.radius > 3500 ? .54 : .78;
   for (const p of points) drawMarker(p);
   context.globalAlpha = 1;
   const selectedPoint = points.find((point) => point.star === selected);
@@ -1495,6 +1444,7 @@ const viewFilters = {
   spectral: 'spectral',
   life: 'life-search',
   radio: 'radio-filter',
+  markers: 'marker-style',
   distance: 'distance-limit',
   match: 'trait-match',
 };
@@ -1569,10 +1519,10 @@ function restoreView() {
   }
   const requestedTraits = new Set(params.getAll('trait'));
   selectedTraits.clear();
-  for (const button of $('traits').children) {
+  for (const button of $('traits').querySelectorAll('[data-trait]')) {
     const active = requestedTraits.has(button.dataset.trait);
     if (active) selectedTraits.add(button.dataset.trait);
-    button.setAttribute('aria-pressed', String(active));
+    button.checked = active;
   }
   comparison.clear();
   for (const name of params.getAll('compare').slice(0, COMPARE_LIMIT)) {
