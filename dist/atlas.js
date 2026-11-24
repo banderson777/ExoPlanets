@@ -1283,21 +1283,40 @@ function draw() {
   $('scale-bar').style.width = ((earthSky ? Math.tan(scale * DEG) : scale) * chart.scale) + 'px';
 }
 
+function inspectMapStar(star) {
+  selectStar(star, false);
+  if (window.matchMedia('(max-width: 900px)').matches) $('inspector').scrollIntoView({block:'nearest'});
+}
+
+$('close-star-picker').addEventListener('click', () => $('star-picker').close());
+
 function updateHover(event, activate = false) {
   const rect = canvas.getBoundingClientRect();
   const x = event.clientX - rect.left, y = event.clientY - rect.top;
-  let best = null, closest = 9 ** 2;
-  for (const point of chart.hits) {
-    const distance = (point.x-x) ** 2 + (point.y-y) ** 2;
-    if (distance <= closest) {
-      best = point.star;
-      closest = distance;
-    }
+  const nearby = chart.hits
+    .map(point => ({star:point.star, distance:(point.x-x) ** 2 + (point.y-y) ** 2}))
+    .filter(point => point.distance <= 9 ** 2)
+    .sort((first, second) => first.distance - second.distance);
+  const best = nearby[0]?.star;
+  if (activate && nearby.length > 1) {
+    const dialog = $('star-picker');
+    const options = nearby.map(({star}) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'quiet';
+      button.textContent = star.name;
+      button.addEventListener('click', () => {
+        dialog.close();
+        inspectMapStar(star);
+      });
+      return button;
+    });
+    $('star-picker-options').replaceChildren(...options);
+    hideTip($('map-tip'));
+    dialog.showModal();
+    return;
   }
-  if (activate) {
-    selectStar(best, false);
-    if (best && window.matchMedia('(max-width: 900px)').matches) $('inspector').scrollIntoView({block:'nearest'});
-  }
+  if (activate && best) inspectMapStar(best);
   canvas.style.cursor = best ? 'pointer' : '';
   if (hovered !== best) {
     hovered = best;
