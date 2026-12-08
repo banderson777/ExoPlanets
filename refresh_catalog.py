@@ -1,14 +1,14 @@
 """Build the portable browser catalog from NASA's confirmed-planet table."""
 import argparse
 import json
-from build_worker import ASSETS, main as build_worker
+from build_worker import ASSETS, render_worker
 from datetime import date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 HOST = "hostname sy_snum sy_dist ra dec st_spectype st_teff st_mass st_rad st_lum".split()
 PLANET = ("pl_name discoverymethod disc_year pl_orbper pl_orbsmax pl_orbeccen "
@@ -154,6 +154,13 @@ def main():
     parser.add_argument("--date", type=date.fromisoformat, help="Snapshot date for a previously downloaded response")
     parser.add_argument("--check", action="store_true", help="List changes without replacing the current snapshot")
     args = parser.parse_args()
+    snapshot_date = args.date
+    if snapshot_date is None:
+        try:
+            snapshot_date = datetime.now(ZoneInfo("America/New_York")).date()
+        except ZoneInfoNotFoundError:
+            snapshot_date = date.today()
+            print("Eastern time zone data unavailable. Using the system local date.")
     if args.input:
         with args.input.open("rb") as source:
             rows = read_rows(source)
@@ -184,7 +191,7 @@ def main():
                                [reference_url(row.get(key)) for key in PLANET_REF])
 
     snapshot = {
-        "date": (args.date or datetime.now(ZoneInfo("America/New_York")).date()).isoformat(),
+        "date": snapshot_date.isoformat(),
         "hostFields": HOST + HOST_REF,
         "planetFields": PLANET + PLANET_REF,
         "systems": [[host["star"] + [host.get(key) for key in HOST_REF], host["planets"]]
@@ -205,18 +212,35 @@ def main():
     print("Science assets checked. Update curated reports and observation files from reviewed sources before refreshing.")
     if args.check:
         return
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as output:
-        pending = Path(output.name)
-        try:
-            output.write(CATALOG_PREFIX)
-            json.dump(snapshot, output, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
-            output.write(";\n")
-            output.close()
+    catalog_source = CATALOG_PREFIX + json.dumps(
+        snapshot, ensure_ascii=True, allow_nan=False, separators=(",", ":")
+    ) + ";\n"
+    worker = target.parent / "server" / "index.js"
+    worker_source = render_worker(catalog_source)
+    worker.parent.mkdir(exist_ok=True)
+    staged = []
+    try:
+        for path, source in ((target, catalog_source), (worker, worker_source)):
+            with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                    dir=path.parent, delete=False) as output:
+                pending = Path(output.name)
+                staged.append(pending)
+                output.write(source)
             pending.chmod(0o644)
-            pending.replace(target)
-        finally:
+        previous_catalog = target.read_bytes() if target.exists() else None
+        staged[0].replace(target)
+        try:
+            staged[1].replace(worker)
+        except OSError:
+            if previous_catalog is None:
+                target.unlink()
+            else:
+                staged[0].write_bytes(previous_catalog)
+                staged[0].replace(target)
+            raise
+    finally:
+        for pending in staged:
             pending.unlink(missing_ok=True)
-    build_worker()
     print(f"{len(rows):,} planets in {len(hosts):,} systems → {target.name}")
 
 
