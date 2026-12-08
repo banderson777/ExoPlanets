@@ -246,6 +246,25 @@ $('traits').innerHTML = traits.map((t) =>
   `<label class="trait" title="${t.help}"><input type="checkbox" data-trait="${t.id}"><span aria-hidden="true">${t.symbol}</span>${t.label}</label>`).join('');
 const methods = [...new Set(systems.flatMap((s) => s.planets.map((p) => p.discoverymethod)))].filter(Boolean).sort();
 for (const method of methods) $('method').add(new Option(method, method));
+const detectionMethods = {
+  rv_flag:'Radial Velocity', pul_flag:'Pulsar Timing', ptv_flag:'Pulsation Timing Variations',
+  tran_flag:'Transit', ast_flag:'Astrometry', obm_flag:'Orbital Brightness Modulation',
+  micro_flag:'Microlensing', etv_flag:'Eclipse Timing Variations', ima_flag:'Imaging',
+  dkin_flag:'Disk Kinematics',
+};
+function additionalDetections(planet) {
+  return Object.entries(detectionMethods).filter(([flag, method]) =>
+    planet[flag] === 1 && method !== planet.discoverymethod).map(([, method]) => method);
+}
+for (const [id, read] of [
+  ['discovery-facility', planet => [planet.disc_facility]],
+  ['discovery-instrument', planet => [planet.disc_instrument]],
+  ['additional-detection', additionalDetections],
+]) {
+  const options = new Set(systems.flatMap(star => star.planets.flatMap(read)).filter(Boolean));
+  for (const option of [...options].sort()) $(id).add(new Option(option, option));
+  $(id).addEventListener('change', updateFilters);
+}
 for (const spectral of 'OBAFGKMLTY') $('spectral').add(new Option(spectral + ' class', spectral));
 $('spectral').add(new Option('Other / unlisted', 'other'));
 
@@ -260,6 +279,9 @@ function updateFilters() {
   const query = normalize($('search').value);
   const method = $('method').value;
   const spectral = $('spectral').value;
+  const facility = $('discovery-facility').value;
+  const instrument = $('discovery-instrument').value;
+  const detection = $('additional-detection').value;
   const lifeSearch = $('life-search').value;
   const radioFilter = $('radio-filter').value;
   const distanceLimit = Number($('distance-limit').value);
@@ -278,7 +300,10 @@ function updateFilters() {
     if (distanceLimit && (star.distance === null || star.distance > distanceLimit)) return false;
     const hostMatches = !query || star.search.includes(query);
     const planets = star.planets.filter((planet) => (hostMatches || planet.search.includes(query)) &&
-      (!method || planet.discoverymethod === method) && matchesTraits(planet) &&
+      (!method || planet.discoverymethod === method) &&
+      (!facility || planet.disc_facility === facility) &&
+      (!instrument || planet.disc_instrument === instrument) &&
+      (!detection || additionalDetections(planet).includes(detection)) && matchesTraits(planet) &&
       (!lifeSearch || (lifeSearch === 'candidate' ? planet.habitability : planet.habitability === lifeSearch)));
     if (!planets.length) return false;
     matchingPlanets.set(star.id, planets);
@@ -289,7 +314,7 @@ function updateFilters() {
   listed = PAGE_SIZE;
   renderResults(true);
   if (matching.length && (selected === solar || !matchingPlanets.has(selected.id)) &&
-      (query || method || spectral || lifeSearch || distanceLimit || selectedTraits.size)) {
+      (query || method || facility || instrument || detection || spectral || lifeSearch || distanceLimit || selectedTraits.size)) {
     selectStar(matching[0], false);
   } else {
     const planets = matchingPlanets.get(selected.id);
@@ -394,6 +419,7 @@ $('distance-limit').addEventListener('change', updateFilters);
 $('trait-match').addEventListener('change', updateFilters);
 
 function resetFilters(nearby = false) {
+  $('discovery-facility').value = $('discovery-instrument').value = $('additional-detection').value = '';
   $('search').value = $('method').value = $('spectral').value = $('life-search').value = $('radio-filter').value = '';
   $('distance-limit').value = nearby ? String(NEARBY_DISTANCE_LY) : '';
   $('trait-match').value = 'any';
@@ -702,6 +728,8 @@ function planetInfo(planet, star) {
   const moons = selectedMoons[planet.pl_name];
   return `<div class="planet-info"><h4>${escapeHtml(planet.pl_name)}</h4>
     <p>${planet.discoverymethod ? escapeHtml(planet.discoverymethod) + ' · ' + fmt(planet.disc_year,0) : 'Solar System planet'}</p>
+    ${planet.disc_facility ? '<p>Discovery observations · ' + [planet.disc_facility, planet.disc_telescope, planet.disc_instrument].filter(Boolean).map(escapeHtml).join(' · ') + '</p>' : ''}
+    ${additionalDetections(planet).map(method => '<p>Additional detection · ' + escapeHtml(method) + '</p>').join('')}
     <p>Radius ${planet.pl_radelim ? '—' : numberWithUnit(planet.pl_rade,'R⊕')} · Mass ${mass}${planet.pl_bmassprov ? ' (' + escapeHtml(planet.pl_bmassprov) + ')' : ''}</p>
     <p>Orbit ${orbit} · Period ${numberWithUnit(planet.pl_orbper,'days')}</p>
     ${planet.projectedSeparation ? '<p>Projected separation ' + numberWithUnit(planet.projectedSeparation,'AU',4) +
@@ -1461,6 +1489,9 @@ for (const button of mapModes) button.addEventListener('click', () => {
 });
 
 const viewFilters = {
+  facility: 'discovery-facility',
+  instrument: 'discovery-instrument',
+  detection: 'additional-detection',
   method: 'method',
   spectral: 'spectral',
   life: 'life-search',

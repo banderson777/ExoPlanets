@@ -20,7 +20,7 @@ ASSETS = {
 }
 
 
-def main():
+def render_worker(catalog_source=None):
     """Build the Worker entry point from the current offline chart files.
 
     The generated module embeds the allowlisted assets with their MIME types.
@@ -28,13 +28,20 @@ def main():
     """
     root = Path(__file__).resolve().parent
     dist = root / "dist"
-    assets = {f"/{name}": (mime, (dist / name).read_bytes().decode("utf-8"))
+    assets = {f"/{name}": (mime, catalog_source if name == "catalog.js" and catalog_source is not None
+                          else (dist / name).read_bytes().decode("utf-8"))
               for name, mime in ASSETS.items()}
     source = (root / "worker.mjs").read_text(encoding="utf-8")
+    encoded = json.dumps(assets, ensure_ascii=True, separators=(",", ":"))
+    return f"const assets = {encoded};\n\n{source}"
+
+
+def main():
+    root = Path(__file__).resolve().parent
+    dist = root / "dist"
     target = dist / "server" / "index.js"
     target.parent.mkdir(exist_ok=True)
-    encoded = json.dumps(assets, ensure_ascii=True, separators=(",", ":"))
-    target.write_text(f"const assets = {encoded};\n\n{source}", encoding="utf-8")
+    target.write_text(render_worker(), encoding="utf-8")
 
 
 if __name__ == "__main__":
