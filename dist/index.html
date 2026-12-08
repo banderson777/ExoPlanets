@@ -31,7 +31,7 @@
     </section>
 
     <div class="workspace">
-      <aside class="panel explorer" aria-label="Catalog and filters">
+      <aside class="panel explorer" aria-label="Catalog and filters" tabindex="0">
         <div class="explorer-controls">
           <div class="section-head"><h2>Explore</h2><button id="clear" class="link-button">Reset filters</button></div>
           <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="search" type="search" autocomplete="off" placeholder="Find a star or planet…" aria-label="Find a star or planet"></label>
@@ -73,6 +73,10 @@
           <p class="filter-help" id="radio-help">Selected systems with published radio studies.</p>
           <label class="field">DISCOVERY METHOD<select id="method"><option value="">Any method</option></select></label>
           <label class="field">HOST SPECTRAL CLASS<select id="spectral"><option value="">Any spectral class</option></select></label>
+          <label class="field">DISCOVERY MISSION / FACILITY<select id="discovery-facility"><option value="">Any facility</option></select></label>
+          <label class="field">DISCOVERY INSTRUMENT<select id="discovery-instrument"><option value="">Any instrument</option></select></label>
+          <label class="field">ADDITIONAL DETECTION METHOD<select id="additional-detection" aria-describedby="detection-help"><option value="">Any method</option></select></label>
+          <p class="filter-help" id="detection-help">Matches NASA-recorded detections by a method other than the original discovery method. The archive flags do not identify the verifying facility or the order of observations.</p>
         </div>
         <div class="list-heading"><h3>MATCHING HOSTS <small>NEAREST FIRST</small></h3><span id="matches" aria-live="polite"></span></div>
         <div id="results" class="results" aria-label="Matching host systems"></div>

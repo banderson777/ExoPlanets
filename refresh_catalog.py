@@ -13,7 +13,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 HOST = "hostname sy_snum sy_dist ra dec st_spectype st_teff st_mass st_rad st_lum".split()
 PLANET = ("pl_name discoverymethod disc_year pl_orbper pl_orbsmax pl_orbeccen "
           "pl_rade pl_bmasse pl_bmassprov pl_bmasselim pl_dens pl_eqt pl_insol "
-          "pl_orbsmaxlim pl_radelim pl_denslim pl_eqtlim pl_insollim").split()
+          "pl_orbsmaxlim pl_radelim pl_denslim pl_eqtlim pl_insollim "
+          "disc_facility disc_telescope disc_instrument rv_flag pul_flag ptv_flag "
+          "tran_flag ast_flag obm_flag micro_flag etv_flag ima_flag dkin_flag").split()
 HOST_REF = [key + "_reflink" for key in ("st_teff", "st_lum", "st_mass")]
 PLANET_REF = [key + "_reflink" for key in ("pl_rade", "pl_bmasse", "pl_dens", "pl_insol", "pl_orbsmax", "pl_orbper")]
 QUERY = "select " + ",".join(HOST + PLANET + HOST_REF + PLANET_REF) + " from pscomppars order by hostname,pl_name"
@@ -22,7 +24,8 @@ CATALOG_PREFIX = "window.ATLAS_CATALOG = "
 REFERENCE_HOSTS = {"exoplanetarchive.ipac.caltech.edu", "exofop.ipac.caltech.edu",
                    "ui.adsabs.harvard.edu", "www.nature.com", "doi.org"}
 MAX_RESPONSE_BYTES = 32 * 1024 * 1024
-TEXT_FIELDS = {"hostname", "pl_name", "st_spectype", "discoverymethod", "pl_bmassprov"}
+TEXT_FIELDS = {"hostname", "pl_name", "st_spectype", "discoverymethod", "pl_bmassprov",
+               "disc_facility", "disc_telescope", "disc_instrument"}
 
 
 class NoRedirects(HTTPRedirectHandler):

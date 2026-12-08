@@ -2,6 +2,16 @@
 
 Orbital Atlas is a buildless star chart for the confirmed planets in the NASA Exoplanet Archive's Planetary Systems Composite Parameters table. Open `dist/index.html` in a modern browser. The bundled snapshot also works offline.
 
+## Run on localhost
+
+From the repository root in WSL, run:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open [http://localhost:8000/](http://localhost:8000/) in your browser. The server uses the bundled catalog and requires only Python 3. Press Ctrl+C in WSL to stop it.
+
 Drag to rotate and scroll or pinch to zoom. Hold Shift while dragging to pan. The canvas accepts the arrow keys, plus, minus, and Home. Use the catalog to search and select a host, including systems missing a 3D position. Click a planet in the system panel for details and hover over stars or planets for measurements.
 
 Use **Copy view link** below the chart to capture the filters, chart view, selected system, and comparison. Links to the hosted atlas use its existing access controls. Links created from the offline copy refer to that file on your computer.
