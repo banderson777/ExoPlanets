@@ -2,6 +2,7 @@
 import argparse
 import json
 from build_worker import ASSETS, render_worker
+from check_radio import check_radio
 from datetime import date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
@@ -156,6 +157,7 @@ def main():
     parser.add_argument("--input", type=Path, help="Use a previously downloaded TAP JSON response")
     parser.add_argument("--date", type=date.fromisoformat, help="Snapshot date for a previously downloaded response")
     parser.add_argument("--check", action="store_true", help="List changes without replacing the current snapshot")
+    parser.add_argument("--skip-radio", action="store_true", help="Skip online radio literature search for offline use")
     args = parser.parse_args()
     snapshot_date = args.date
     if snapshot_date is None:
@@ -212,7 +214,9 @@ def main():
     for name in ASSETS:
         if name != target.name and not (target.parent / name).is_file():
             raise ValueError(f"Missing atlas asset: {name}")
-    print("Science assets checked. Update curated reports and observation files from reviewed sources before refreshing.")
+    if not args.skip_radio:
+        check_radio(hosts)
+    print("Science assets present. Review new evidence before changing curated reports.")
     if args.check:
         return
     catalog_source = CATALOG_PREFIX + json.dumps(

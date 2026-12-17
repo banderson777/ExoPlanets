@@ -14,7 +14,7 @@ async function run() {
     await page.goto(pathToFileURL(path.resolve(__dirname, '../dist/index.html')).href);
     const filter = page.locator('#radio-filter');
     const hosts = page.locator('#results .result strong');
-    const verified = ['AU Mic', 'Proxima Cen', 'YZ Cet', 'eps Eri'];
+    const verified = ['AU Mic', 'GJ 687', 'Proxima Cen', 'YZ Cet', 'eps Eri'];
     for (const [level, expected] of Object.entries({
       verified, tentative:['tau Boo'], preprint:['bet Pic'],
       observed:[...verified, 'bet Pic'], reported:[...verified, 'bet Pic', 'tau Boo'],
@@ -24,7 +24,9 @@ async function run() {
       assert.ok(await page.locator('#results .result[aria-current=true]').count());
       for (const name of expected) {
         await page.locator('#results .result').filter({hasText:name}).click();
-        assert.match(await page.locator('.radio-summary a').first().getAttribute('href'), /^https:\/\/(doi.org|arxiv.org)\//);
+        const summary = page.locator('.radio-summary');
+        assert.match(await summary.innerText(), /Observation[\s\S]+Interpretation[\s\S]+References/i);
+        assert.match(await summary.locator('a').first().getAttribute('href'), /^https:\/\/(doi.org|arxiv.org)\//);
       }
     }
     await filter.selectOption('verified');
@@ -43,7 +45,7 @@ async function run() {
     assert.equal(await hosts.count(), 0);
     await page.click('#clear');
     assert.equal(await filter.inputValue(), '');
-    assert.ok(await hosts.count() > 6);
+    assert.ok(await hosts.count() > 7);
     assert.deepEqual(errors, []);
     console.log('Radio filters, inspector, shared view, CSV and reset passed.');
   } finally {

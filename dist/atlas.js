@@ -772,9 +772,9 @@ function renderDetail() {
     ${radio ? `<section class="planet-info radio-summary" aria-label="Radio observations">
       <h4>Radio observations</h4>
       <p><strong>${radioStatus[radio.level]}</strong></p>
-      <p>${radio.measured}</p>
-      <p>${radio.interpretation}</p>
-      <p>${radio.sources.map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' · ')}</p>
+      <p><strong>Observation</strong> ${escapeHtml(radio.measured)}</p>
+      <p><strong>Interpretation</strong> ${escapeHtml(radio.interpretation)}</p>
+      <p><strong>References</strong> ${radio.sources.map(([label, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)} ↗</a>`).join(' · ')}</p>
     </section>` : ''}
     <div class="measurements"><div><strong>${numberWithUnit(star.distance,'ly',1)}</strong><span>Distance</span></div><div><strong>${numberWithUnit(star.st_teff,'K',0)}</strong><span>Stellar temp.</span></div><div><strong>${numberWithUnit(star.st_mass,'M☉')}</strong><span>Stellar mass</span></div></div>
     ${renderOrbit(star, matchingInSystem)}

@@ -2,6 +2,16 @@
 
 Orbital Atlas is a buildless star chart for the confirmed planets in the NASA Exoplanet Archive's Planetary Systems Composite Parameters table. Open `dist/index.html` in a modern browser. The bundled snapshot also works offline.
 
+## Run on localhost
+
+From the repository root in WSL, run:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open [http://localhost:8000/](http://localhost:8000/) in your browser. The server uses the bundled catalog and requires only Python 3. Press Ctrl+C in WSL to stop it.
+
 Drag to rotate and scroll or pinch to zoom. Hold Shift while dragging to pan. The canvas accepts the arrow keys, plus, minus, and Home. Use the catalog to search and select a host, including systems missing a 3D position. Click a planet in the system panel for details and hover over stars or planets for measurements.
 
 Use **Copy view link** below the chart to capture the filters, chart view, selected system, and comparison. Links to the hosted atlas use its existing access controls. Links created from the offline copy refer to that file on your computer.
@@ -30,6 +40,10 @@ The export subsamples spatial pixels and cube planes, then retains samples at or
 ## Refresh the NASA catalog
 
 Run `python3 refresh_catalog.py --check` with Python 3.9 or later and internet access. It lists added and removed names and changed fields for both hosts and planets without writing the snapshot. Run `python3 refresh_catalog.py` to replace `dist/catalog.js` after review. To check and apply the same previously saved TAP JSON response, pass `--input PATH --date YYYY-MM-DD` to both commands.
+
+Both refresh modes also run `check_radio.py`. This searches [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) for up to 100 ranked journal articles per title query over the past 1,095 days. Run `python3 check_radio.py` separately to use the bundled inventory. For offline imports use `--input PATH --skip-radio`. A search outage prints a warning and allows the catalog refresh to continue.
+
+The terminal lists uncited DOIs with possible host matches first. “Check systems” includes surveys that may name hosts only in the paper. Results can repeat until cited, miss aliases or papers, and include upper limits or predictions. Before editing `radioBursts` in `dist/science.js`, check the original paper for a peer-reviewed burst detection and confirm the NASA host name. Record the observation, interpretation, evidence level and external references. Update `tests/radio.cjs` for new systems. The search never promotes papers automatically.
 
 The Data guide in the app explains the filter thresholds, the coverage of water-vapor detections, and how to read the map and orbit diagrams. The NASA table's [column definitions](https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html) document the original measurements.
 
