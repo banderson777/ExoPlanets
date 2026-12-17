@@ -26,18 +26,37 @@ function matchesRadio(report, filter) {
   return report.level === filter;
 }
 
+const lofarSurvey = 'https://doi.org/10.1051/0004-6361/202554317';
 const radioBursts = new Map([
+  ['GJ 896 A', {
+    level:'verified',
+    companion:'GJ 896 B',
+    measured:'On 27 September 2019, LOFAR recorded burst B14 in its 120–168 MHz survey. The researchers associate it with GJ 896 B (BD+19 5116B), the companion to planet host GJ 896 A.',
+    interpretation:'The burst showed no measurable drift in frequency. It provides evidence of radio activity on the companion star. The study does not link it to planet GJ 896 A b.',
+    sources:[['Konijn et al. (2025), Table 1 and Fig. 3', lofarSurvey],
+      ['SIMBAD · GJ 896 B', 'https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=GJ+896+B']],
+  }],
+  ['HD 147379', {
+    level:'verified',
+    companion:'HD 147379 B',
+    measured:'On 2 June 2019, LOFAR recorded burst B15 in its 120–168 MHz survey. The researchers associate it with HD 147379 B (GJ 617 B), the companion to the planet host.',
+    interpretation:'The burst showed no measurable drift in frequency. The observation traces activity on the companion and does not establish a radio signal from planet HD 147379 b.',
+    sources:[['Konijn et al. (2025), Table 1 and Fig. 3', lofarSurvey],
+      ['System and companion names', 'https://www.exoplanet.eu/catalog/hd_147379_ab--6692/']],
+  }],
   ['GJ 687', {
     level:'verified',
-    measured:'LOFAR detected a circularly polarized radio burst from GJ 687 during a survey near 150 MHz.',
+    measured:'On 18 April 2022, LOFAR detected a circularly polarized burst near 150 MHz. Konijn et al. list this same event as B17 under the name BD+68 946.',
     interpretation:'The burst resembles radio emission from Jupiter. A magnetic interaction between the star and a planet could contribute, but the observation does not identify the emitter.',
-    sources:[['Tasse et al. (2026)', 'https://doi.org/10.1038/s41550-025-02757-7']],
+    sources:[['Tasse et al. (2026)', 'https://doi.org/10.1038/s41550-025-02757-7'],
+      ['Konijn et al. (2025), Table 1 and Fig. 3', lofarSurvey]],
   }],
   ['AU Mic', {
     level:'verified',
-    measured:'The Australia Telescope Compact Array recorded five types of radio bursts during more than 250 hours of monitoring at 1.1–3.1 GHz.',
-    interpretation:'Strong circular polarization and repetition with stellar rotation suggest beamed emission near the star’s magnetic poles.',
-    sources:[['Bloot et al. (2024)', 'https://doi.org/10.1051/0004-6361/202348065']],
+    measured:'The Australia Telescope Compact Array (ATCA) recorded five burst types at 1.1–3.1 GHz. In a separate seven-day campaign, the Very Large Array recorded 16 flares at 12–18 GHz and ATCA recorded three at 16–25 GHz. One burst lasted just 30 seconds.',
+    interpretation:'The lower-frequency bursts repeat with stellar rotation, suggesting beamed emission near the magnetic poles. The higher-frequency flares trace electrons accelerated in the star’s magnetic loops.',
+    sources:[['Bloot et al. (2024)', 'https://doi.org/10.1051/0004-6361/202348065'],
+      ['Tristan et al. (2025)', 'https://doi.org/10.3847/1538-4357/adc565']],
   }],
   ['Proxima Cen', {
     level:'verified',
