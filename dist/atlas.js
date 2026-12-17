@@ -294,8 +294,7 @@ function updateFilters() {
   };
   matchingPlanets = new Map();
   matching = systems.filter((star) => {
-    const radio = radioBursts.get(star.name);
-    if (radioFilter && (!radio || (radioFilter === 'observed' && radio.tentative))) return false;
+    if (!matchesRadio(radioBursts.get(star.name), radioFilter)) return false;
     if (spectral && (star.spectral || 'other') !== spectral) return false;
     if (distanceLimit && (star.distance === null || star.distance > distanceLimit)) return false;
     const hostMatches = !query || star.search.includes(query);
@@ -314,7 +313,7 @@ function updateFilters() {
   listed = PAGE_SIZE;
   renderResults(true);
   if (matching.length && (selected === solar || !matchingPlanets.has(selected.id)) &&
-      (query || method || facility || instrument || detection || spectral || lifeSearch || distanceLimit || selectedTraits.size)) {
+      (query || method || facility || instrument || detection || spectral || lifeSearch || radioFilter || distanceLimit || selectedTraits.size)) {
     selectStar(matching[0], false);
   } else {
     const planets = matchingPlanets.get(selected.id);
@@ -772,7 +771,7 @@ function renderDetail() {
   detail.innerHTML = `<div class="system-heading"><h3>${escapeHtml(star.name)}</h3><p>${label}${star.st_spectype && star.st_spectype !== star.label ? ' · ' + escapeHtml(star.st_spectype) : ''}${Number.isInteger(star.sy_snum) && star.sy_snum > 1 ? ' · ' + star.sy_snum + ' stars' : ''}</p></div>
     ${radio ? `<section class="planet-info radio-summary" aria-label="Radio observations">
       <h4>Radio observations</h4>
-      <p><strong>${radio.status}</strong></p>
+      <p><strong>${radioStatus[radio.level]}</strong></p>
       <p>${radio.measured}</p>
       <p>${radio.interpretation}</p>
       <p>${radio.sources.map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join(' · ')}</p>
@@ -1509,12 +1508,15 @@ function exportMatchingPlanets() {
   const units = {pl_orbper:'days', pl_orbsmax:'au', pl_orbeccen:'unitless',
     pl_rade:'earth_radii', pl_bmasse:'earth_masses', pl_dens:'g_cm3', pl_eqt:'K', pl_insol:'earth_flux'};
   const rows = [['catalog_date', 'filters_json', 'host', 'host_distance_pc', 'system_reference',
-    'matched_characteristics', ...fields.map(key => units[key] ? key + '_' + units[key] : key)]];
+    'matched_characteristics', 'system_radio_evidence', 'system_radio_sources',
+    ...fields.map(key => units[key] ? key + '_' + units[key] : key)]];
   for (const star of matching) {
+    const radio = radioBursts.get(star.name);
     for (const planet of matchingPlanets.get(star.id)) {
       const characteristics = traits.filter(trait => planet.tags[trait.id]).map(trait => trait.label);
       rows.push([catalog.date, settings, star.name, star.sy_dist, catalogOverview(star),
-        characteristics.join(' | '), ...fields.map(key => planet[key])]);
+        characteristics.join(' | '), radio?.level, radio?.sources.map(([,url]) => url).join(' | '),
+        ...fields.map(key => planet[key])]);
     }
   }
   const csv = rows.map(row => row.map(value => '"' + String(value ?? '').replaceAll('"', '""') + '"').join(',')).join('\r\n');
