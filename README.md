@@ -41,6 +41,10 @@ The export subsamples spatial pixels and cube planes, then retains samples at or
 
 Run `python3 refresh_catalog.py --check` with Python 3.9 or later and internet access. It lists added and removed names and changed fields for both hosts and planets without writing the snapshot. Run `python3 refresh_catalog.py` to replace `dist/catalog.js` after review. To check and apply the same previously saved TAP JSON response, pass `--input PATH --date YYYY-MM-DD` to both commands.
 
+Both refresh modes also run `check_radio.py`. This searches [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) for up to 100 ranked journal articles per title query over the past 1,095 days. Run `python3 check_radio.py` separately to use the bundled inventory. For offline imports use `--input PATH --skip-radio`. A search outage prints a warning and allows the catalog refresh to continue.
+
+The terminal lists uncited DOIs with possible host matches first. “Check systems” includes surveys that may name hosts only in the paper. Results can repeat until cited, miss aliases or papers, and include upper limits or predictions. Before editing `radioBursts` in `dist/science.js`, check the original paper for a peer-reviewed burst detection and confirm the NASA host name. Record the observation, interpretation, evidence level and external references. Update `tests/radio.cjs` for new systems. The search never promotes papers automatically.
+
 The Data guide in the app explains the filter thresholds, the coverage of water-vapor detections, and how to read the map and orbit diagrams. The NASA table's [column definitions](https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html) document the original measurements.
 
 ## Build the hosted version

@@ -27,6 +27,12 @@ function matchesRadio(report, filter) {
 }
 
 const radioBursts = new Map([
+  ['GJ 687', {
+    level:'verified',
+    measured:'LOFAR detected a circularly polarized radio burst from GJ 687 during a survey near 150 MHz.',
+    interpretation:'The burst resembles radio emission from Jupiter. A magnetic interaction between the star and a planet could contribute, but the observation does not identify the emitter.',
+    sources:[['Tasse et al. (2026)', 'https://doi.org/10.1038/s41550-025-02757-7']],
+  }],
   ['AU Mic', {
     level:'verified',
     measured:'The Australia Telescope Compact Array recorded five types of radio bursts during more than 250 hours of monitoring at 1.1–3.1 GHz.',
