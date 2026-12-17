@@ -772,6 +772,7 @@ function renderDetail() {
     ${radio ? `<section class="planet-info radio-summary" aria-label="Radio observations">
       <h4>Radio observations</h4>
       <p><strong>${radioStatus[radio.level]}</strong></p>
+      ${radio.companion ? `<p><strong>Companion star</strong> ${escapeHtml(radio.companion)}</p>` : ''}
       <p><strong>Observation</strong> ${escapeHtml(radio.measured)}</p>
       <p><strong>Interpretation</strong> ${escapeHtml(radio.interpretation)}</p>
       <p><strong>References</strong> ${radio.sources.map(([label, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)} ↗</a>`).join(' · ')}</p>
@@ -1508,7 +1509,7 @@ function exportMatchingPlanets() {
   const units = {pl_orbper:'days', pl_orbsmax:'au', pl_orbeccen:'unitless',
     pl_rade:'earth_radii', pl_bmasse:'earth_masses', pl_dens:'g_cm3', pl_eqt:'K', pl_insol:'earth_flux'};
   const rows = [['catalog_date', 'filters_json', 'host', 'host_distance_pc', 'system_reference',
-    'matched_characteristics', 'system_radio_evidence', 'system_radio_sources',
+    'matched_characteristics', 'system_radio_evidence', 'system_radio_sources', 'radio_companion_star',
     ...fields.map(key => units[key] ? key + '_' + units[key] : key)]];
   for (const star of matching) {
     const radio = radioBursts.get(star.name);
@@ -1516,6 +1517,7 @@ function exportMatchingPlanets() {
       const characteristics = traits.filter(trait => planet.tags[trait.id]).map(trait => trait.label);
       rows.push([catalog.date, settings, star.name, star.sy_dist, catalogOverview(star),
         characteristics.join(' | '), radio?.level, radio?.sources.map(([,url]) => url).join(' | '),
+        radio?.companion,
         ...fields.map(key => planet[key])]);
     }
   }
