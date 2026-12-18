@@ -1,0 +1,10 @@
+{
+  "name": "orbital-atlas",
+  "private": true,
+  "scripts": {
+    "test:browser": "node tests/atlas.cjs && node tests/radio.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

@@ -73,6 +73,22 @@ To regenerate it, pass the line figure DAT file, HYG v4.1 CSV, and NASA TAP JSON
 
 ## Check a change locally
 
+With Node.js and pnpm installed, run these setup commands once from the project root.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium --only-shell
+```
+
+Run `pnpm run test:browser` after changes. Playwright opens the offline atlas in headless Chromium and checks the following features.
+
+- Sol and Galactic rotation, zoom, and recentering
+- Orion selection and belt alignment as Earth sky rotates
+- TRAPPIST-1 orbit colors, Earth-like filtering, and the nearby preset
+- Radio filters, inspector references, shared views, CSV exports, and reset
+
+### Additional manual checks
+
 - Open `dist/index.html` in a browser. Search for TRAPPIST‑1, enable the Habitable zone filter, and confirm that e, f, and g have green orbit paths while the other planets stay visible in gray.
 - Search for OGLE‑2014‑BLG‑0676L and confirm that the dashed placeholder opens the planet details and lists projected separation separately.
 - Add two planets to Compare, copy the view link, and open it in a fresh tab to confirm the comparison and filters restore.
