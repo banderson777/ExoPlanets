@@ -43,7 +43,15 @@ Run `python3 refresh_catalog.py --check` with Python 3.9 or later and internet a
 
 Both refresh modes also run `check_radio.py`. This searches [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) for up to 100 ranked journal articles per title query over the past 1,095 days. Run `python3 check_radio.py` separately to use the bundled inventory. For offline imports use `--input PATH --skip-radio`. A search outage prints a warning and allows the catalog refresh to continue.
 
-The terminal lists uncited DOIs with possible host matches first. “Check systems” includes surveys that may name hosts only in the paper. Results can repeat until cited, miss aliases or papers, and include upper limits or predictions. Before editing `radioBursts` in `dist/science.js`, check the original paper for a peer-reviewed burst detection and confirm the NASA host name. Record the observation, interpretation, evidence level and external references. Update `tests/radio.cjs` for new systems. The search never promotes papers automatically.
+The terminal lists unreviewed papers with possible host matches first. “Check systems” includes surveys that may name hosts only in the paper. Both refresh modes skip DOIs already cited in `dist/science.js` or listed in the first column of [RADIO_REVIEW.md](RADIO_REVIEW.md). A search leaves the log untouched. Unreviewed papers remain eligible on subsequent searches.
+
+After reviewing a paper, record the decision even for upper limits, predictions or stars outside the catalog. Replace the three quoted values below and commit the updated review log to share it across checkouts.
+
+```bash
+python3 check_radio.py --reviewed "DOI or DOI URL" "Paper title" "Decision and supporting evidence"
+```
+
+To reconsider a paper, remove its review row. Cited papers remain excluded. Before editing `radioBursts` in `dist/science.js`, check the original paper for a peer-reviewed burst detection and confirm the NASA host name. Record the observation, interpretation, evidence level and external references. Update `tests/radio.cjs` for new systems. Recording a review never promotes a paper automatically.
 
 The Data guide in the app explains the filter thresholds, the coverage of water-vapor detections, and how to read the map and orbit diagrams. The NASA table's [column definitions](https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html) document the original measurements.
 
