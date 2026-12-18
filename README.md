@@ -41,14 +41,17 @@ The export subsamples spatial pixels and cube planes, then retains samples at or
 
 Run `python3 refresh_catalog.py --check` with Python 3.9 or later and internet access. It lists added and removed names and changed fields for both hosts and planets without writing the snapshot. Run `python3 refresh_catalog.py` to replace `dist/catalog.js` after review. To check and apply the same previously saved TAP JSON response, pass `--input PATH --date YYYY-MM-DD` to both commands.
 
-Both refresh modes also run `check_radio.py`. This searches [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) for up to 100 ranked journal articles per title query over the past 1,095 days. Run `python3 check_radio.py` separately to use the bundled inventory. For offline imports use `--input PATH --skip-radio`. A search outage prints a warning and allows the catalog refresh to continue.
+Both refresh modes search [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) for radio and atmospheric biosignature papers. Each title query covers up to 100 ranked journal articles over the past 1,095 days. Run `python3 check_radio.py` or `python3 check_biosignatures.py` separately to use the bundled inventory. For offline imports use `--input PATH --skip-radio --skip-biosignatures`. A search outage prints a warning and allows the catalog refresh to continue.
 
-The terminal lists unreviewed papers with possible host matches first. “Check systems” includes surveys that may name hosts only in the paper. Both refresh modes skip DOIs already cited in `dist/science.js` or listed in the first column of [RADIO_REVIEW.md](RADIO_REVIEW.md). A search leaves the log untouched. Unreviewed papers remain eligible on subsequent searches.
+The terminal lists unreviewed papers with possible catalog matches first. “Check systems” includes surveys that may name hosts only in the paper. Each checker skips DOIs cited in `dist/science.js` or in the first column of its own log, [RADIO_REVIEW.md](RADIO_REVIEW.md) or [BIOSIGNATURE_REVIEW.md](BIOSIGNATURE_REVIEW.md). A search leaves the logs untouched. Unreviewed papers remain eligible on subsequent searches.
+
+The biosignature search includes possible detections, reanalyses and alternative explanations. Title matching may miss papers and may return modeling studies or molecules produced by nonbiological processes. Check the target, observations, uncertainties and alternative interpretations before changing `biosignatureReports`. A molecular detection alone does not establish life.
 
 After reviewing a paper, record the decision even for upper limits, predictions or stars outside the catalog. Replace the three quoted values below and commit the updated review log to share it across checkouts.
 
 ```bash
 python3 check_radio.py --reviewed "DOI or DOI URL" "Paper title" "Decision and supporting evidence"
+python3 check_biosignatures.py --reviewed "DOI or DOI URL" "Paper title" "Decision and supporting evidence"
 ```
 
 To reconsider a paper, remove its review row. Cited papers remain excluded. Before editing `radioBursts` in `dist/science.js`, check the original paper for a peer-reviewed burst detection and confirm the NASA host name. Record the observation, interpretation, evidence level and external references. Update `tests/radio.cjs` for new systems. Recording a review never promotes a paper automatically.

@@ -4,7 +4,8 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from check_radio import REVIEW_LOG, check_radio, record_review, reviewed_dois
+from check_radio import REVIEW_LOG, check_radio
+from literature import record_review, reviewed_dois
 
 
 class RadioSearchTests(unittest.TestCase):
