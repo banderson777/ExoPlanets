@@ -140,10 +140,22 @@ async function planets(page) {
   assert.deepEqual((await hosts()).sort(), nearby.sort());
 }
 
+async function biosignatures(page) {
+  await page.check('[data-trait="biosignature"]');
+  assert.deepEqual(await page.locator('#results .result strong').allTextContents(), ['K2-18']);
+  const detail = page.locator('#system-detail');
+  const text = await detail.innerText();
+  assert.match(text, /found methane/);
+  assert.match(text, /Disputed atmospheric signal/i);
+  for (const doi of ['acf577', 'ae019a', 'adc1c8', '202555580']) {
+    assert.equal(await detail.locator('a[href^="https://doi.org/"][href$="' + doi + '"]').count(), 1);
+  }
+}
+
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   try {
-    for (const test of [navigation, constellations, planets]) {
+    for (const test of [navigation, constellations, planets, biosignatures]) {
       const page = await browser.newPage({viewport:{width:1440,height:960}});
       page.setDefaultTimeout(8000);
       const errors = [];

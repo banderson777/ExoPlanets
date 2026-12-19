@@ -99,7 +99,12 @@ const radioBursts = new Map([
 const biosignatureReports = {
   'K2-18 b': {
     molecules:'Dimethyl sulfide (DMS) and dimethyl disulfide (DMDS)',
-    report:'https://arxiv.org/abs/2504.12267',
+    observation:'JWST’s NIRISS and NIRSpec instruments recorded the spectrum of K2-18 b during transit. Two analyses of those data found methane. They disagreed about carbon dioxide. Atmospheric models can explain the methane without life.',
+    observationSources:[
+      ['Madhusudhan et al. (2023)', 'https://doi.org/10.3847/2041-8213/acf577'],
+      ['Schmidt et al. (2025)', 'https://doi.org/10.3847/1538-3881/ae019a'],
+    ],
+    report:'https://doi.org/10.3847/2041-8213/adc1c8',
     review:'https://doi.org/10.1051/0004-6361/202555580',
   },
 };

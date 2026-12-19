@@ -739,7 +739,9 @@ function planetInfo(planet, star) {
     ${planet.habitability ? lifeEvidence(planet, star) : ''}
     ${planet.tags.water ? '<a target="_blank" rel="noopener" href="' + evidence[planet.pl_name] + '">Water vapor source ↗</a>' : ''}
     ${star !== solar && !report ? '<p>Atmospheric biosignatures · No entry in this atlas</p>' : ''}
-    ${report ? `<p><strong>Disputed atmospheric signal</strong> · ${report.molecules}. A JWST analysis reported evidence for one or both molecules. An independent analysis found insufficient evidence. The signal does not establish that either molecule is present or that the planet hosts life.</p>
+    ${report?.observation ? `<p><strong>Atmospheric measurements</strong> · ${escapeHtml(report.observation)}</p>
+      <p>${report.observationSources.map(([label, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)} ↗</a>`).join(' · ')}</p>` : ''}
+    ${report ? `<p><strong>Disputed atmospheric signal</strong> · ${report.molecules}. A JWST MIRI analysis reported evidence for one or both molecules. An independent analysis found insufficient evidence. The signal does not establish that either molecule is present or that the planet hosts life.</p>
       <p><a href="spectrum.html">Inspect the JWST spectrum and download measurements ↗</a></p>
       <p><a href="${report.report}" target="_blank" rel="noopener">Original report ↗</a> · <a href="${report.review}" target="_blank" rel="noopener">Independent analysis ↗</a></p>` : ''}
     ${star !== solar ? `<details><summary>Can I observe a transit?</summary>
