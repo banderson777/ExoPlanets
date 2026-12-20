@@ -45,7 +45,7 @@ Both refresh modes search [Crossref](https://www.crossref.org/documentation/retr
 
 The terminal lists unreviewed papers with possible catalog matches first. “Check systems” includes surveys that may name hosts only in the paper. Each checker skips DOIs cited in `dist/science.js` or in the first column of its own log, [RADIO_REVIEW.md](RADIO_REVIEW.md), [BIOSIGNATURE_REVIEW.md](BIOSIGNATURE_REVIEW.md) or [WATER_REVIEW.md](WATER_REVIEW.md). A search leaves the logs untouched. Unreviewed papers remain eligible on subsequent searches.
 
-The water search includes vapor, vapour, H₂O and steam. Review the actual spectrum, target, uncertainties and possible stellar contamination before adding a planet and source to `evidence` in `dist/science.js`. Models, upper limits and bulk water estimates alone do not qualify. Water vapor does not establish surface liquid water or life.
+The water search includes vapor, vapour, H₂O and steam. Review the spectrum, target, uncertainties and possible stellar contamination before adding a planet, observation and sources to `waterReports` in `dist/science.js`. Models, upper limits and bulk water estimates alone do not qualify. Water vapor does not establish surface liquid water or life.
 
 The biosignature search includes possible detections, reanalyses and alternative explanations. Title matching may miss papers and may return modeling studies or molecules produced by nonbiological processes. Check the target, observations, uncertainties and alternative interpretations before changing `biosignatureReports`. A molecular detection alone does not establish life.
 

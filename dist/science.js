@@ -1,14 +1,68 @@
 'use strict';
 
-const evidence = {
-  'WASP-39 b': 'https://science.nasa.gov/missions/webb/nasas-webb-reveals-an-exoplanet-atmosphere-as-never-before/',
-  'GJ 9827 d': 'https://science.nasa.gov/missions/hubble/nasas-hubble-finds-water-vapor-in-small-exoplanets-atmosphere/',
-  'WASP-96 b': 'https://science.nasa.gov/asset/webb/exoplanet-wasp-96-b-niriss-transmission-spectrum/',
-  'HAT-P-11 b': 'https://doi.org/10.1038/nature13785',
-  'HD 189733 b': 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/',
-  'HD 209458 b': 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/',
-  'WASP-12 b': 'https://doi.org/10.1088/0004-637X/814/1/66',
-  'WASP-107 b': 'https://doi.org/10.3847/2041-8213/aabfce',
+const waterReports = {
+  'WASP-39 b': {
+    observation:'JWST’s NIRISS observed multiple water absorption bands during transit.',
+    sources:[['Water vapor source', 'https://science.nasa.gov/missions/webb/nasas-webb-reveals-an-exoplanet-atmosphere-as-never-before/']],
+  },
+  'GJ 9827 d': {
+    observation:'Hubble detected water absorption during transit. Follow-up JWST observations support a water-rich atmosphere.',
+    sources:[['Water vapor source', 'https://science.nasa.gov/missions/hubble/nasas-hubble-finds-water-vapor-in-small-exoplanets-atmosphere/']],
+  },
+  'WASP-96 b': {
+    observation:'JWST’s NIRISS measured several water absorption bands in the near-infrared transit spectrum.',
+    sources:[['Water vapor source', 'https://science.nasa.gov/asset/webb/exoplanet-wasp-96-b-niriss-transmission-spectrum/']],
+  },
+  'HAT-P-11 b': {
+    observation:'The transit spectrum shows water vapor absorption near 1.4 microns.',
+    sources:[['Water vapor source', 'https://doi.org/10.1038/nature13785']],
+  },
+  'HD 189733 b': {
+    observation:'Hubble’s Wide Field Camera 3 measured water absorption in the near-infrared transit spectrum.',
+    sources:[['Water vapor source', 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/']],
+  },
+  'HD 209458 b': {
+    observation:'Hubble’s Wide Field Camera 3 measured water absorption in the near-infrared transit spectrum.',
+    sources:[['Water vapor source', 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/']],
+  },
+  'WASP-12 b': {
+    observation:'A follow-up analysis of the transit spectrum found strong evidence for water vapor absorption.',
+    sources:[['Water vapor source', 'https://doi.org/10.1088/0004-637X/814/1/66']],
+  },
+  'WASP-107 b': {
+    observation:'Hubble measured water absorption in the transit spectrum despite high-altitude clouds.',
+    sources:[['Water vapor source', 'https://doi.org/10.3847/2041-8213/aabfce']],
+  },
+  'WASP-121 b': {
+    observation:'Gemini South’s IGRINS instrument tracked water and carbon monoxide absorption over three transits. The two signals shifted differently as the planet crossed its star.',
+    sources:[['Wardenier et al. (2024)', 'https://doi.org/10.1088/1538-3873/ad5c9f']],
+  },
+  'WASP-166 b': {
+    observation:'JWST’s NIRISS and NIRSpec measured the transit spectrum from 0.85 to 5.17 microns. The analysis identified water vapor and carbon dioxide, with NIRISS providing the strongest constraints on water.',
+    sources:[['Mayo et al. (2025)', 'https://doi.org/10.3847/1538-3881/adda2e']],
+  },
+  'WASP-17 b': {
+    observation:'JWST’s NIRISS recorded multiple water absorption bands during one transit. Three independent reductions of the same observation agreed, narrowing the range of possible water abundances.',
+    sources:[['Louie et al. (2025)', 'https://doi.org/10.3847/1538-3881/ad9688']],
+  },
+  'WASP-43 b': {
+    observation:'Four Gemini South transits yielded a water signal with a signal-to-noise ratio of 3.51. Independent JWST MIRI measurements over a full orbit detected water vapor on both the day and night sides.',
+    sources:[['Bartelt et al. (2025)', 'https://doi.org/10.3847/1538-3881/ad9b95'],
+      ['JWST orbital observations', 'https://doi.org/10.1038/s41550-024-02230-x']],
+  },
+  'WASP-52 b': {
+    observation:'JWST’s NIRISS recorded two crossings of dark spots on the star during transit. The researchers modeled stellar activity alongside the planet’s atmosphere and identified water vapor and helium absorption.',
+    sources:[['Fournier-Tondreau et al. (2025)', 'https://doi.org/10.1093/mnras/staf489']],
+  },
+  'HD 149026 b': {
+    observation:'CARMENES found evidence for water vapor during transit with a signal-to-noise ratio near 4.8. The unexpected redshift remains uncertain. JWST independently measured water absorption in the planet’s thermal emission.',
+    sources:[['Rafi et al. (2024)', 'https://doi.org/10.3847/1538-3881/ad5be9'],
+      ['JWST thermal spectrum', 'https://doi.org/10.1038/s41586-023-05984-y']],
+  },
+  'WD 0806-661 b': {
+    observation:'JWST’s MIRI measured infrared light from this cold companion to a white dwarf. The 5–12 micron spectrum shows absorption by water vapor, ammonia and methane.',
+    sources:[['Voyer et al. (2025)', 'https://doi.org/10.3847/2041-8213/adbd46']],
+  },
 };
 // Evidence describes the burst detection at system level, independent of its cause.
 const radioStatus = {

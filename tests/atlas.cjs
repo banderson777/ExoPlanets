@@ -140,6 +140,31 @@ async function planets(page) {
   assert.deepEqual((await hosts()).sort(), nearby.sort());
 }
 
+async function waterVapor(page) {
+  await page.check('[data-trait="water"]');
+  const hosts = await page.locator('#results .result strong').allTextContents();
+  assert.equal(hosts.length, 15);
+  assert.ok(!hosts.includes('GJ 486'));
+  const papers = {
+    'WASP-121 b': '10.1088/1538-3873/ad5c9f',
+    'WASP-166 b': '10.3847/1538-3881/adda2e',
+    'WASP-17 b': '10.3847/1538-3881/ad9688',
+    'WASP-43 b': '10.3847/1538-3881/ad9b95',
+    'WASP-52 b': '10.1093/mnras/staf489',
+    'HD 149026 b': '10.3847/1538-3881/ad5be9',
+    'WD 0806-661 b': '10.3847/2041-8213/adbd46',
+  };
+  for (const [planet, doi] of Object.entries(papers)) {
+    await page.locator('#results .result strong').getByText(planet.slice(0, -2), {exact:true}).click();
+    const row = page.locator('.planet-row').filter({hasText:planet});
+    if (await row.getAttribute('aria-pressed') !== 'true') await row.click();
+    const report = page.locator('.water-report');
+    assert.match(await report.innerText(), /Water vapor · .{40}/i);
+    assert.equal(await report.locator('a[href="https://doi.org/' + doi + '"]').count(), 1);
+    assert.equal(await report.locator('a').count(), ['HD 149026 b', 'WASP-43 b'].includes(planet) ? 2 : 1);
+  }
+}
+
 async function biosignatures(page) {
   await page.check('[data-trait="biosignature"]');
   assert.deepEqual(await page.locator('#results .result strong').allTextContents(), ['K2-18']);
@@ -155,7 +180,7 @@ async function biosignatures(page) {
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   try {
-    for (const test of [navigation, constellations, planets, biosignatures]) {
+    for (const test of [navigation, constellations, planets, biosignatures, waterVapor]) {
       const page = await browser.newPage({viewport:{width:1440,height:960}});
       page.setDefaultTimeout(8000);
       const errors = [];

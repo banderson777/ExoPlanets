@@ -160,7 +160,7 @@ function preparePlanet(planet, star) {
     : positive(planet.axis) && Number.isFinite(star.st_lum) ? 10 ** star.st_lum / planet.axis ** 2 : null;
   planet.tags = {
     biosignature: Object.hasOwn(biosignatureReports, planet.pl_name),
-    water: Object.prototype.hasOwnProperty.call(evidence, planet.pl_name),
+    water: Object.hasOwn(waterReports, planet.pl_name),
     rocky: positive(radius) && radius <= 1.6 && (!positive(density) || density >= 3.5),
     cold: !planet.pl_eqtlim && positive(planet.pl_eqt) && planet.pl_eqt <= 200,
     hz: trappistHZ.has(planet.pl_name) || withinHabitableZone(star.st_teff, flux),
@@ -724,6 +724,7 @@ function planetInfo(planet, star) {
   const orbit = planet.axis ? (planet.axisEstimated ? '≈ ' : '') + numberWithUnit(planet.axis, 'AU', 5) : '—';
   const flags = traits.filter((t) => planet.tags[t.id]).map((t) => t.label).join(' · ');
   const report = biosignatureReports[planet.pl_name];
+  const water = planet.tags.water && waterReports[planet.pl_name];
   const moons = selectedMoons[planet.pl_name];
   return `<div class="planet-info"><h4>${escapeHtml(planet.pl_name)}</h4>
     <p>${planet.discoverymethod ? escapeHtml(planet.discoverymethod) + ' · ' + fmt(planet.disc_year,0) : 'Solar System planet'}</p>
@@ -737,7 +738,10 @@ function planetInfo(planet, star) {
     ${flags ? '<p>' + flags + '</p>' : ''}
     ${planet.discoverymethod ? '<p>Probability of life · Unknown</p>' : ''}
     ${planet.habitability ? lifeEvidence(planet, star) : ''}
-    ${planet.tags.water ? '<a target="_blank" rel="noopener" href="' + evidence[planet.pl_name] + '">Water vapor source ↗</a>' : ''}
+    ${water ? `<section class="water-report" aria-label="Atmospheric water vapor">
+      <p><strong>Water vapor</strong> · ${escapeHtml(water.observation)}</p>
+      <p>${water.sources.map(([label, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)} ↗</a>`).join(' · ')}</p>
+    </section>` : ''}
     ${star !== solar && !report ? '<p>Atmospheric biosignatures · No entry in this atlas</p>' : ''}
     ${report?.observation ? `<p><strong>Atmospheric measurements</strong> · ${escapeHtml(report.observation)}</p>
       <p>${report.observationSources.map(([label, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)} ↗</a>`).join(' · ')}</p>` : ''}
