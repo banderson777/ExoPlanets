@@ -4,6 +4,7 @@ import json
 from build_worker import ASSETS, render_worker
 from check_radio import check_radio
 from check_biosignatures import check_biosignatures
+from check_water import check_water
 from datetime import date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
@@ -160,6 +161,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="List changes without replacing the current snapshot")
     parser.add_argument("--skip-radio", action="store_true", help="Skip online radio literature search for offline use")
     parser.add_argument("--skip-biosignatures", action="store_true", help="Skip atmospheric biosignature literature search")
+    parser.add_argument("--skip-water", action="store_true", help="Skip atmospheric water vapor literature search")
     args = parser.parse_args()
     snapshot_date = args.date
     if snapshot_date is None:
@@ -220,6 +222,8 @@ def main():
         check_radio(hosts)
     if not args.skip_biosignatures:
         check_biosignatures(snapshot)
+    if not args.skip_water:
+        check_water(snapshot)
     print("Science assets present. Review new evidence before changing curated reports.")
     if args.check:
         return

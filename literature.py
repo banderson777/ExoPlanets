@@ -42,6 +42,21 @@ def normalize(name):
     return re.sub(r"(?<=[^\W\d_])(?=\d)", " ", re.sub(r"[\W_]+", " ", name.casefold())).strip()
 
 
+def planet_names(snapshot):
+    """Match both host names and planet designations such as K2-18b and K2-18 b."""
+    host_index = snapshot["hostFields"].index("hostname")
+    planet_index = snapshot["planetFields"].index("pl_name")
+    names = {}
+    for star, planets in snapshot["systems"]:
+        host = star[host_index]
+        names[normalize(host)] = host
+        for row in planets:
+            name = row[planet_index]
+            names[normalize(name)] = name
+            names[normalize(re.sub(r"(?<=\d) ([b-z])$", r"\1", name))] = name
+    return names
+
+
 def reviewed_dois(path):
     """Only the paper in the first column counts, never supporting citations."""
     reviewed = set()

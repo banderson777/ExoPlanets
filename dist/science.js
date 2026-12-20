@@ -7,7 +7,7 @@ const evidence = {
   'HAT-P-11 b': 'https://doi.org/10.1038/nature13785',
   'HD 189733 b': 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/',
   'HD 209458 b': 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/',
-  'WASP-12 b': 'https://science.nasa.gov/missions/hubble/hubble-finds-three-surprisingly-dry-exoplanets/',
+  'WASP-12 b': 'https://doi.org/10.1088/0004-637X/814/1/66',
   'WASP-107 b': 'https://doi.org/10.3847/2041-8213/aabfce',
 };
 // Evidence describes the burst detection at system level, independent of its cause.

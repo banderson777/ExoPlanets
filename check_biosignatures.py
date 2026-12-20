@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-from literature import check_literature, fetch_articles, normalize, run_checker
+from literature import check_literature, fetch_articles, planet_names, run_checker
 
 REVIEW_LOG = Path(__file__).with_name("BIOSIGNATURE_REVIEW.md")
 SEARCHES = ("exoplanet atmospheric biosignatures", "exoplanet dimethyl sulfide DMDS",
@@ -25,18 +25,7 @@ def relevant(title, words, hits):
 
 
 def check_biosignatures(snapshot, fetch=fetch_articles, review_log=REVIEW_LOG):
-    """Match both host names and planet designations such as K2-18b and K2-18 b."""
-    host_index = snapshot["hostFields"].index("hostname")
-    planet_index = snapshot["planetFields"].index("pl_name")
-    names = {}
-    for star, planets in snapshot["systems"]:
-        host = star[host_index]
-        names[normalize(host)] = host
-        for row in planets:
-            name = row[planet_index]
-            names[normalize(name)] = name
-            names[normalize(re.sub(r"(?<=\d) ([b-z])$", r"\1", name))] = name
-    check_literature("Biosignature", SEARCHES, names, relevant, fetch, review_log)
+    check_literature("Biosignature", SEARCHES, planet_names(snapshot), relevant, fetch, review_log)
 
 
 if __name__ == "__main__":
